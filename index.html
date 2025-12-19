@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>موقعنا | لوحة تحكم أدمن</title>
+  <meta name="description" content="موقع بسيط مع لوحة تحكم للأدمن لإدارة المنتجات والتخصيص." />
+  <style>
+    :root{
+      --bg:#0f172a;
+      --bg-alt:#111827;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --primary:#22c55e;
+      --primary-600:#16a34a;
+      --card:#1f2937;
+      --border:#374151;
+      --accent:#38bdf8;
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family: "Tajawal", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .container{max-width:1100px;margin:0 auto;padding:0 16px}
+
+    /* الرأس العام */
+    .header{
+      position: sticky; top:0; z-index:1000;
+      background: rgba(15,23,42,0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+    .logo{color:var(--text);text-decoration:none;font-weight:700;font-size:1.25rem}
+    .menu a{color:var(--text);text-decoration:none;margin:0 12px;font-weight:500}
+    .menu a:hover{color:var(--primary)}
+    .menu-toggle{display:none;background:transparent;border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:8px;cursor:pointer}
+
+    /* البطل */
+    .hero{background: linear-gradient(135deg, var(--bg) 20%, var(--bg-alt) 80%);padding: 64px 0;text-align:center}
+    .hero h1{font-size:2.2rem;margin:0 0 8px}
+    .hero p{color:var(--muted);margin:0 0 20px}
+    .hero-actions{display:flex;gap:10px;justify-content:center}
+
+    /* الأزرار */
+    .btn{
+      display:inline-block;border-radius:12px;padding:10px 16px;text-decoration:none;
+      font-weight:600;border:1px solid var(--border);cursor:pointer
+    }
+    .btn-primary{background:var(--primary);color:#0b0f1a;border-color:var(--primary-600)}
+    .btn-primary:hover{background:var(--primary-600)}
+    .btn-outline{color:var(--text);background:transparent}
+    .btn-outline:hover{border-color:var(--text)}
+    .btn-danger{background:var(--danger);color:white;border-color:#dc2626}
+    .btn-accent{background:var(--accent);color:#00131a;border-color:#0891b2}
+
+    /* أقسام عامة */
+    .section{padding:48px 0}
+    .section-alt{background:var(--bg-alt)}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+    .card h3{margin:8px 0}
+    .card p{color:var(--muted)}
+    .card img{width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:8px}
+
+    /* نموذج عام */
+    .form{max-width:720px}
+    .form-row{display:flex;flex-direction:column;margin-bottom:10px}
+    .form-row label{margin-bottom:6px;color:var(--text)}
+    .form-row input,.form-row textarea,.form-row select{
+      background:#0b1020;color:var(--text);border:1px solid var(--border);
+      border-radius:10px;padding:10px
+    }
+    .form-row input:focus,.form-row textarea:focus,.form-row select:focus{outline:none;border-color:var(--primary)}
+    .form-status{margin-top:10px;color:var(--muted)}
+
+    /* الفوتر */
+    .footer{border-top:1px solid var(--border);padding:24px 0;background:#0e1426}
+    .footer-content{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+    .footer .social a{color:var(--muted);margin-right:12px;text-decoration:none}
+    .footer .social a:hover{color:var(--primary)}
+
+    /* لوحة الأدمن */
+    .admin-bar{position:fixed;bottom:20px;left:20px;z-index:1200}
+    .admin-floating{background:var(--accent);color:#00131a;border:1px solid #0ea5b7;border-radius:999px;padding:10px 14px;font-weight:700;cursor:pointer}
+    .admin-panel{
+      position:fixed;top:60px;right:20px;width:360px;max-height:80vh;overflow:auto;
+      background:var(--bg-alt);border:1px solid var(--border);border-radius:16px;padding:16px;z-index:1100;display:none
+    }
+    .admin-panel h3{margin-top:0}
+    .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+    .tab{flex:1;text-align:center;padding:8px;border:1px solid var(--border);border-radius:10px;cursor:pointer}
+    .tab.active{background:var(--card);border-color:var(--primary);color:var(--primary)}
+    .admin-section{display:none}
+    .admin-section.active{display:block}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .product-row{display:flex;gap:10px}
+    .product-row input{flex:1}
+    .badge{display:inline-block;padding:2px 8px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:12px}
+    .divider{height:1px;background:var(--border);margin:10px 0}
+
+    /* صفحة تسجيل الدخول */
+    .login-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,0.65);
+      backdrop-filter: blur(6px);display:none;align-items:center;justify-content:center;z-index:1300;
+    }
+    .login-modal{
+      width:90%;max-width:420px;background:var(--bg-alt);border:1px solid var(--border);
+      border-radius:16px;padding:18px
+    }
+
+    /* تجاوب */
+    @media (max-width:900px){
+      .grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:600px){
+      .grid{grid-template-columns:1fr}
+      .menu{display:none;position:absolute;top:64px;right:16px;background:var(--bg-alt);
+        border:1px solid var(--border);border-radius:12px;padding:8px}
+      .menu a{display:block;margin:8px}
+      .menu-toggle{display:block}
+      .admin-panel{width:92%;right:4%}
+    }
+  </style>
+</head>
+<body>
+  <!-- رأس الموقع -->
+  <header class="header">
+    <div class="container nav">
+      <a class="logo" href="#">موقعنا</a>
+      <nav id="menu" class="menu">
+        <a href="#home">الرئيسية</a>
+        <a href="#products">المنتجات</a>
+        <a href="#about">من نحن</a>
+        <a href="#contact">تواصل</a>
+      </nav>
+      <button id="menuToggle" class="menu-toggle" aria-label="فتح/إغلاق القائمة">☰</button>
+    </div>
+  </header>
+
+  <!-- البطل -->
+  <section id="home" class="hero">
+    <div class="container hero-content">
+      <h1 id="siteTitle">نبني حضورك الرقمي بثقة</h1>
+      <p id="siteSubtitle">مواقع سريعة، آمنة، ومتجاوبة مع جميع الأجهزة.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#products">تصفّح المنتجات</a>
+        <a class="btn btn-outline" href="#contact">تواصل معنا</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- المنتجات -->
+  <section id="products" class="section">
+    <div class="container">
+      <h2>منتجاتنا</h2>
+      <div id="productsGrid" class="grid"></div>
+      <p class="badge">المحتوى ديناميكي من لوحة الأدمن</p>
+    </div>
+  </section>
+
+  <!-- من نحن -->
+  <section id="about" class="section section-alt">
+    <div class="container">
+      <h2>من نحن</h2>
+      <p id="aboutText">فريق تقني يركّز على الجودة وتجربة المستخدم، ندمج التصميم مع الأداء لنقدّم نتائج ملموسة.</p>
+      <ul class="list-check" id="aboutList">
+        <li>خبرة في الواجهات والباك‑إند</li>
+        <li>بنية قابلة للتوسّع</li>
+        <li>دعم مستمر وتحديثات</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- تواصل -->
+  <section id="contact" class="section">
+    <div class="container">
+      <h2>تواصل معنا</h2>
+      <div class="card" style="margin-bottom:16px">
+        <p><strong>الهاتف:</strong> <span id="contactPhone">+966 5X XXX XXXX</span></p>
+        <p><strong>البريد:</strong> <span id="contactEmail">info@example.com</span></p>
+        <p><strong>العنوان:</strong> <span id="contactAddress">مكة، السعودية</span></p>
+        <div class="social" id="socialLinks">
+          <a href="#" aria-label="تويتر">Twitter</a>
+          <a href="#" aria-label="لينكدإن">LinkedIn</a>
+          <a href="#" aria-label="إنستغرام">Instagram</a>
+        </div>
+      </div>
+
+      <form id="contactForm" class="form" novalidate>
+        <div class="form-row">
+          <label for="name">الاسم</label>
+          <input id="name" name="name" type="text" placeholder="اكتب اسمك" required />
+        </div>
+        <div class="form-row">
+          <label for="email">البريد الإلكتروني</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-row">
+          <label for="message">رسالتك</label>
+          <textarea id="message" name="message" rows="5" placeholder="كيف نقدر نساعدك؟" required></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">إرسال</button>
+        <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- الفوتر -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>© <span id="year"></span> موقعنا. جميع الحقوق محفوظة.</p>
+      <div class="social" id="footerSocial">
+        <a href="#" aria-label="تويتر">Twitter</a>
+        <a href="#" aria-label="لينكدإن">LinkedIn</a>
+        <a href="#" aria-label="إنستغرام">Instagram</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- زر الأدمن العائم -->
+  <div class="admin-bar">
+    <button id="adminOpen" class="admin-floating">لوحة الأدمن</button>
+  </div>
+
+  <!-- نافذة تسجيل الدخول -->
+  <div id="loginOverlay" class="login-overlay" aria-modal="true" role="dialog">
+    <div class="login-modal">
+      <h3>تسجيل دخول الأدمن</h3>
+      <form id="loginForm" class="form">
+        <div class="form-row">
+          <label for="adminEmail">البريد</label>
+          <input id="adminEmail" type="email" placeholder="admin@example.com" required />
+        </div>
+        <div class="form-row">
+          <label for="adminPassword">كلمة المرور</label>
+          <input id="adminPassword" type="password" placeholder="••••••••" required />
+        </div>
+        <button class="btn btn-accent" type="submit">دخول</button>
+        <button class="btn btn-outline" type="button" id="loginCancel">إلغاء</button>
+        <p id="loginStatus" class="form-status"></p>
+        <p class="badge">تنبيه: هذا الدخول يعمل محليًا فقط عبر المتصفح.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- لوحة تحكم الأدمن -->
+  <div id="adminPanel" class="admin-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>لوحة التحكم</h3>
+      <div>
+        <span id="adminUser" class="badge">أدمن</span>
+        <button id="adminLogout" class="btn btn-outline">خروج</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="tab-products">المنتجات</button>
+      <button class="tab" data-tab="tab-contact">التواصل</button>
+      <button class="tab" data-tab="tab-appearance">المظهر</button>
+      <button class="tab" data-tab="tab-content">المحتوى</button>
+      <button class="tab" data-tab="tab-export">نسخ/استعادة</button>
+    </div>
+
+    <!-- المنتجات -->
+    <div id="tab-products" class="admin-section active">
+      <div class="form">
+        <h4>إضافة / تعديل منتج</h4>
+        <div class="form-row"><label>العنوان</label><input id="pTitle" type="text" placeholder="اسم المنتج"></div>
+        <div class="form-row"><label>الوصف</label><textarea id="pDesc" rows="3" placeholder="وصف مختصر"></textarea></div>
+        <div class="form-row"><label>السعر</label><input id="pPrice" type="text" placeholder="SAR 99"></div>
+        <div class="form-row"><label>رابط صورة</label><input id="pImg" type="url" placeholder="https://...jpg"></div>
+        <div class="form-row"><label>رابط المنتج</label><input id="pLink" type="url" placeholder="https://example.com/item"></div>
+        <div style="display:flex;gap:8px">
+          <button id="addProduct" class="btn btn-primary">حفظ المنتج</button>
+          <button id="clearProductForm" class="btn btn-outline">مسح</button>
+        </div>
+        <div class="divider"></div>
+        <h4>قائمة المنتجات</h4>
+        <div id="productsList" class="list"></div>
+      </div>
+    </div>
+
+    <!-- التواصل -->
+    <div id="tab-contact" class="admin-section">
+      <div class="form">
+        <h4>معلومات التواصل</h4>
+        <div class="form-row"><label>الهاتف</label><input id="cPhone" type="text" placeholder="+966 5X XXX XXXX"></div>
+        <div class="form-row"><label>البريد</label><input id="cEmail" type="email" placeholder="info@example.com"></div>
+        <div class="form-row"><label>العنوان</label><input id="cAddress" type="text" placeholder="العنوان"></div>
+        <div style="display:flex;gap:8px"><button id="saveContact" class="btn btn-primary">حفظ</button></div>
+
+        <div class="divider"></div>
+        <h4>حسابات التواصل الاجتماعي</h4>
+        <div class="form-row"><label>تويتر</label><input id="sTwitter" type="url" placeholder="https://twitter.com/..."></div>
+        <div class="form-row"><label>إنستغرام</label><input id="sInstagram" type="url" placeholder="https://instagram.com/..."></div>
+        <div class="form-row"><label>لينكدإن</label><input id="sLinkedIn" type="url" placeholder="https://linkedin.com/in/..."></div>
+        <div style="display:flex;gap:8px"><button id="saveSocial" class="btn btn-primary">حفظ الحسابات</button></div>
+      </div>
+    </div>
+
+    <!-- المظهر -->
+    <div id="tab-appearance" class="admin-section">
+      <div class="form">
+        <h4>الألوان والسمات</h4>
+        <div class="form-row"><label>لون رئيسي</label><input id="colorPrimary" type="color" value="#22c55e"></div>
+        <div class="form-row"><label>لون إبراز</label><input id="colorAccent" type="color" value="#38bdf8"></div>
+        <div class="form-row"><label>خلفية</label><input id="colorBg" type="color" value="#0f172a"></div>
+        <div class="form-row"><label>نص</label><input id="colorText" type="color" value="#e5e7eb"></div>
+        <div style="display:flex;gap:8px"><button id="saveTheme" class="btn btn-primary">تطبيق</button></div>
+
+        <div class="divider"></div>
+        <h4>العناوين والواجهة</h4>
+        <div class="form-row"><label>عنوان رئيسي</label><input id="siteTitleInput" type="text" placeholder="نبني حضورك الرقمي بثقة"></div>
+        <div class="form-row"><label>وصف البطل</label><textarea id="siteSubtitleInput" rows="2" placeholder="مواقع سريعة، آمنة، ومتجاوبة"></textarea></div>
+        <div style="display:flex;gap:8px"><button id="saveHero" class="btn btn-primary">حفظ النصوص</button></div>
+      </div>
+    </div>
+
+    <!-- المحتوى العام -->
+    <div id="tab-content" class="admin-section">
+      <div class="form">
+        <h4>قسم من نحن</h4>
+        <div class="form-row"><label>نص الفقرة</label><textarea id="aboutTextInput" rows="3" placeholder="وصف الفريق"></textarea></div>
+        <div class="form-row"><label>نقاط</label><textarea id="aboutListInput" rows="3" placeholder="افصل النقاط بسطر جديد"></textarea></div>
+        <div style="display:flex;gap:8px"><button id="saveAbout" class="btn btn-primary">حفظ</button></div>
+      </div>
+    </div>
+
+    <!-- النسخ والاستعادة -->
+    <div id="tab-export" class="admin-section">
+      <div class="form">
+        <h4>النسخ الاحتياطي</h4>
+        <p>انسخ إعدادات الموقع الحالية كـ JSON للاحتفاظ بها أو للنقل.</p>
+        <div class="form-row"><textarea id="exportArea" rows="6" readonly></textarea></div>
+        <div style="display:flex;gap:8px"><button id="refreshExport" class="btn btn-outline">تحديث</button></div>
+        <div class="divider"></div>
+        <h4>استعادة</h4>
+        <div class="form-row"><textarea id="importArea" rows="6" placeholder='ألصق JSON هنا'></textarea></div>
+        <div style="display:flex;gap:8px"><button id="importData" class="btn btn-primary">استعادة</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // سنة الفوتر
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // قائمة الموبايل
+    const menuToggle = document.getElementById('menuToggle');
+    const menu = document.getElementById('menu');
+    menuToggle.addEventListener('click', () => {
+      const isOpen = menu.style.display === 'block';
+      menu.style.display = isOpen ? 'none' : 'block';
+    });
+
+    // مفاتيح التخزين المحلي
+    const STORE_KEY = 'site_data_v1';
+    const defaultData = {
+      products: [
+        {title:'باقة موقع أساسية',desc:'موقع تعريفي سريع ومتجاوب.',price:'SAR 499',img:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&q=80',link:'#'},
+        {title:'تحسين SEO',desc:'تحسين الأداء والترتيب في البحث.',price:'SAR 299',img:'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=900&q=80',link:'#'}
+      ],
+      contact: { phone:'+966 5X XXX XXXX', email:'info@example.com', address:'مكة، السعودية' },
+      social: { twitter:'#', instagram:'#', linkedin:'#' },
+      theme: { primary:'#22c55e', accent:'#38bdf8', bg:'#0f172a', text:'#e5e7eb' },
+      hero: { title:'نبني حضورك الرقمي بثقة', subtitle:'مواقع سريعة، آمنة، ومتجاوبة مع جميع الأجهزة.' },
+      about: { text:'فريق تقني يركّز على الجودة وتجربة المستخدم، ندمج التصميم مع الأداء لنقدّم نتائج ملموسة.', list:['خبرة في الواجهات والباك‑إند','بنية قابلة للتوسّع','دعم مستمر وتحديثات'] }
+    };
+
+    const loadData = () => {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? JSON.parse(raw) : {...defaultData};
+      } catch { return {...defaultData}; }
+    };
+    const saveData = (data) => {
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      renderAll();
+    };
+
+    let DATA = loadData();
+
+    // عرض المنتجات
+    function renderProducts(){
+      const grid = document.getElementById('productsGrid');
+      grid.innerHTML = '';
+      if (!DATA.products || DATA.products.length===0){
+        grid.innerHTML = '<p class="badge">لا توجد منتجات بعد.</p>';
+        return;
+      }
+      DATA.products.forEach((p, idx) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${p.img || 'https://images.unsplash.com/photo-1556761175-4b46a572b786?w=900&q=80'}" alt="${p.title}">
+          <h3>${p.title}</h3>
+          <p>${p.desc}</p>
+          <p><strong>${p.price || ''}</strong></p>
+          ${p.link ? `<a class="btn btn-outline" href="${p.link}" target="_blank" rel="noopener">تفاصيل</a>`:''}
+        `;
+        grid.appendChild(card);
+      });
+
+      // قائمة الإدارة
+      const list = document.getElementById('productsList');
+      list.innerHTML = '';
+      DATA.products.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.className = 'card';
+        row.innerHTML = `
+          <div class="product-row">
+            <input type="text" value="${p.title}" data-idx="${idx}" data-field="title" />
+            <input type="text" value="${p.price}" data-idx="${idx}" data-field="price" />
+          </div>
+          <div class="product-row">
+            <input type="text" value="${p.img}" data-idx="${idx}" data-field="img" />
+            <input type="text" value="${p.link}" data-idx="${idx}" data-field="link" />
+          </div>
+          <div class="form-row">
+            <textarea rows="2" data-idx="${idx}" data-field="desc">${p.desc}</textarea>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" data-action="update" data-idx="${idx}">تحديث</button>
+            <button class="btn btn-danger" data-action="delete" data-idx="${idx}">حذف</button>
+            <button class="btn btn-outline" data-action="up" data-idx="${idx}">فوق</button>
+            <button class="btn btn-outline" data-action="down" data-idx="${idx}">تحت</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // عرض التواصل والسوشيال
+    function renderContact(){
+      document.getElementById('contactPhone').textContent = DATA.contact.phone || '';
+      document.getElementById('contactEmail').textContent = DATA.contact.email || '';
+      document.getElementById('contactAddress').textContent = DATA.contact.address || '';
+
+      // تعبئة حقول الإدارة
+      document.getElementById('cPhone').value = DATA.contact.phone || '';
+      document.getElementById('cEmail').value = DATA.contact.email || '';
+      document.getElementById('cAddress').value = DATA.contact.address || '';
+
+      const social = document.getElementById('socialLinks');
+      const footerSocial = document.getElementById('footerSocial');
+      social.innerHTML = '';
+      footerSocial.innerHTML = '';
+      const addLink = (href, label) => {
+        if (!href) return;
+        const a = document.createElement('a'); a.href = href; a.textContent = label; a.target = '_blank'; a.rel = 'noopener';
+        social.appendChild(a);
+        const af = a.cloneNode(true);
+        footerSocial.appendChild(af);
+      };
+      addLink(DATA.social.twitter, 'Twitter');
+      addLink(DATA.social.linkedin, 'LinkedIn');
+      addLink(DATA.social.instagram, 'Instagram');
+
+      // تعبئة حقول الإدارة
+      document.getElementById('sTwitter').value = DATA.social.twitter || '';
+      document.getElementById('sInstagram').value = DATA.social.instagram || '';
+      document.getElementById('sLinkedIn').value = DATA.social.linkedin || '';
+    }
+
+    // عرض المظهر/الثيم
+    function applyTheme(){
+      const r = document.documentElement;
+      r.style.setProperty('--primary', DATA.theme.primary || '#22c55e');
+      r.style.setProperty('--accent', DATA.theme.accent || '#38bdf8');
+      r.style.setProperty('--bg', DATA.theme.bg || '#0f172a');
+      r.style.setProperty('--text', DATA.theme.text || '#e5e7eb');
+    }
+
+    function renderHero(){
+      document.getElementById('siteTitle').textContent = DATA.hero.title || '';
+      document.getElementById('siteSubtitle').textContent = DATA.hero.subtitle || '';
+      // تعبئة حقول الإدارة
+      document.getElementById('siteTitleInput').value = DATA.hero.title || '';
+      document.getElementById('siteSubtitleInput').value = DATA.hero.subtitle || '';
+      // حقول الألوان
+      document.getElementById('colorPrimary').value = DATA.theme.primary || '#22c55e';
+      document.getElementById('colorAccent').value = DATA.theme.accent || '#38bdf8';
+      document.getElementById('colorBg').value = DATA.theme.bg || '#0f172a';
+      document.getElementById('colorText').value = DATA.theme.text || '#e5e7eb';
+    }
+
+    // عرض من نحن
+    function renderAbout(){
+      document.getElementById('aboutText').textContent = DATA.about.text || '';
+      const listEl = document.getElementById('aboutList');
+      listEl.innerHTML = '';
+      (DATA.about.list || []).forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        listEl.appendChild(li);
+      });
+      document.getElementById('aboutTextInput').value = DATA.about.text || '';
+      document.getElementById('aboutListInput').value = (DATA.about.list || []).join('\n');
+    }
+
+    function renderAll(){
+      applyTheme();
+      renderHero();
+      renderProducts();
+      renderContact();
+      renderAbout();
+      updateExport();
+    }
+
+    // التعامل مع نموذج التواصل (عرضي)
+    const form = document.getElementById('contactForm');
+    const statusEl = document.getElementById('formStatus');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.textContent = 'جارٍ الإرسال...';
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const message = form.message.value.trim();
+      if (!name || !email || !message) {
+        statusEl.textContent = 'رجاءً أكمل جميع الحقول.';
+        return;
+      }
+      await new Promise(res => setTimeout(res, 800));
+      statusEl.textContent = 'تم الإرسال بنجاح! سنتواصل معك قريبًا.';
+      form.reset();
+    });
+
+    // دخول الأدمن
+    const ADMIN_EMAIL = 'semsem4312012@gmail.com';
+    const ADMIN_PASSWORD = 'semsem4312008';
+    const adminOpen = document.getElementById('adminOpen');
+    const loginOverlay = document.getElementById('loginOverlay');
+    const adminPanel = document.getElementById('adminPanel');
+    const loginForm = document.getElementById('loginForm');
+    const loginStatus = document.getElementById('loginStatus');
+    const loginCancel = document.getElementById('loginCancel');
+    const adminLogout = document.getElementById('adminLogout');
+
+    const AUTH_KEY = 'site_auth_v1';
+    function isAuthed(){
+      return localStorage.getItem(AUTH_KEY) === '1';
+    }
+    function setAuthed(v){
+      localStorage.setItem(AUTH_KEY, v ? '1' : '0');
+    }
+
+    function openAdmin(){
+      if (!isAuthed()){
+        loginOverlay.style.display = 'flex';
+      } else {
+        adminPanel.style.display = 'block';
+      }
+    }
+    adminOpen.addEventListener('click', openAdmin);
+    loginCancel.addEventListener('click', () => {
+      loginOverlay.style.display = 'none';
+      loginStatus.textContent = '';
+    });
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value.trim();
+      const pass = document.getElementById('adminPassword').value.trim();
+      if (email === ADMIN_EMAIL && pass === ADMIN_PASSWORD){
+        setAuthed(true);
+        loginStatus.textContent = 'تم الدخول بنجاح.';
+        loginOverlay.style.display = 'none';
+        adminPanel.style.display = 'block';
+        document.getElementById('adminUser').textContent = email;
+      } else {
+        loginStatus.textContent = 'بيانات الدخول غير صحيحة.';
+      }
+    });
+    adminLogout.addEventListener('click', () => {
+      setAuthed(false);
+      adminPanel.style.display = 'none';
+      loginStatus.textContent = '';
+    });
+
+    // تبويبات لوحة الأدمن
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const target = tab.dataset.tab;
+        document.querySelectorAll('.admin-section').forEach(sec => {
+          sec.classList.toggle('active', sec.id === target);
+        });
+      });
+    });
+
+    // إدارة المنتجات: إضافة
+    document.getElementById('addProduct').addEventListener('click', () => {
+      const t = document.getElementById('pTitle').value.trim();
+      const d = document.getElementById('pDesc').value.trim();
+      const pr = document.getElementById('pPrice').value.trim();
+      const img = document.getElementById('pImg').value.trim();
+      const link = document.getElementById('pLink').value.trim();
+      if (!t){ alert('أدخل عنوان المنتج'); return; }
+      DATA.products.push({title:t, desc:d, price:pr, img:img, link:link});
+      saveData(DATA);
+      document.getElementById('pTitle').value='';
+      document.getElementById('pDesc').value='';
+      document.getElementById('pPrice').value='';
+      document.getElementById('pImg').value='';
+      document.getElementById('pLink').value='';
+    });
+    document.getElementById('clearProductForm').addEventListener('click', () => {
+      ['pTitle','pDesc','pPrice','pImg','pLink'].forEach(id => document.getElementById(id).value='');
+    });
+
+    // تحديث/حذف/تحريك منتج
+    document.getElementById('productsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.idx, 10);
+      const action = btn.dataset.action;
+      if (action === 'delete'){
+        DATA.products.splice(idx,1);
+      } else if (action === 'update'){
+        // قراءة الحقول من البطاقة
+        const card = btn.closest('.card');
+        const inputs = card.querySelectorAll('[data-idx="'+idx+'"]');
+        inputs.forEach(input => {
+          const field = input.dataset.field;
+          const val = input.value;
+          DATA.products[idx][field] = val;
+        });
+      } else if (action === 'up' && idx>0){
+        const [item] = DATA.products.splice(idx,1);
+        DATA.products.splice(idx-1,0,item);
+      } else if (action === 'down' && idx<DATA.products.length-1){
+        const [item] = DATA.products.splice(idx,1);
+        DATA.products.splice(idx+1,0,item);
+      }
+      saveData(DATA);
+    });
+
+    // حفظ الاتصال
+    document.getElementById('saveContact').addEventListener('click', () => {
+      DATA.contact.phone = document.getElementById('cPhone').value.trim();
+      DATA.contact.email = document.getElementById('cEmail').value.trim();
+      DATA.contact.address = document.getElementById('cAddress').value.trim();
+      saveData(DATA);
+      alert('تم حفظ معلومات التواصل.');
+    });
+
+    // حفظ السوشيال
+    document.getElementById('saveSocial').addEventListener('click', () => {
+      DATA.social.twitter = document.getElementById('sTwitter').value.trim();
+      DATA.social.instagram = document.getElementById('sInstagram').value.trim();
+      DATA.social.linkedin = document.getElementById('sLinkedIn').value.trim();
+      saveData(DATA);
+      alert('تم حفظ حسابات التواصل.');
+    });
+
+    // حفظ الثيم
+    document.getElementById('saveTheme').addEventListener('click', () => {
+      DATA.theme.primary = document.getElementById('colorPrimary').value;
+      DATA.theme.accent = document.getElementById('colorAccent').value;
+      DATA.theme.bg = document.getElementById('colorBg').value;
+      DATA.theme.text = document.getElementById('colorText').value;
+      saveData(DATA);
+      alert('تم تطبيق الألوان.');
+    });
+
+    // حفظ نصوص البطل
+    document.getElementById('saveHero').addEventListener('click', () => {
+      DATA.hero.title = document.getElementById('siteTitleInput').value.trim();
+      DATA.hero.subtitle = document.getElementById('siteSubtitleInput').value.trim();
+      saveData(DATA);
+      alert('تم حفظ النصوص.');
+    });
+
+    // حفظ من نحن
+    document.getElementById('saveAbout').addEventListener('click', () => {
+      DATA.about.text = document.getElementById('aboutTextInput').value.trim();
+      const raw = document.getElementById('aboutListInput').value.trim();
+      DATA.about.list = raw ? raw.split('\n').map(s => s.trim()).filter(Boolean) : [];
+      saveData(DATA);
+      alert('تم حفظ قسم من نحن.');
+    });
+
+    // النسخ/الاستعادة
+    const exportArea = document.getElementById('exportArea');
+    const importArea = document.getElementById('importArea');
+    function updateExport(){ exportArea.value = JSON.stringify(DATA, null, 2); }
+    document.getElementById('refreshExport').addEventListener('click', updateExport);
+    document.getElementById('importData').addEventListener('click', () => {
+      try{
+        const obj = JSON.parse(importArea.value);
+        DATA = obj;
+        saveData(DATA);
+        alert('تمت الاستعادة بنجاح.');
+      } catch(e){
+        alert('صيغة غير صحيحة. تأكد من JSON.');
+      }
+    });
+
+    // تشغيل أولي
+
+    renderAll();
+  </script>
+</body>
+</html>
